@@ -31,6 +31,10 @@ pub struct DebuggerSettings {
     ///
     /// Default: Bottom
     pub dock: settings::DockPosition,
+    /// Whether to focus the debug panel when a debug session restarts.
+    ///
+    /// Default: true
+    pub focus_on_restart: bool,
 }
 
 impl Settings for DebuggerSettings {
@@ -46,6 +50,7 @@ impl Settings for DebuggerSettings {
             log_dap_communications: content.log_dap_communications.unwrap(),
             format_dap_log_messages: content.format_dap_log_messages.unwrap(),
             dock: content.dock.unwrap(),
+            focus_on_restart: content.focus_on_restart.unwrap(),
         }
     }
 }

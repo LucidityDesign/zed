@@ -238,7 +238,7 @@ impl DebugPanel {
             let session = session.clone();
             async move |this, cx| {
                 let debug_session =
-                    Self::register_session(this.clone(), session.clone(), true, cx).await?;
+                    Self::register_session(this.clone(), session.clone(), true, true, cx).await?;
                 let definition = debug_session
                     .update_in(cx, |debug_session, window, cx| {
                         debug_session.running_state().update(cx, |running, cx| {
@@ -347,6 +347,7 @@ impl DebugPanel {
         this: WeakEntity<Self>,
         session: Entity<Session>,
         focus: bool,
+        focus_panel: bool,
         cx: &mut AsyncWindowContext,
     ) -> Result<Entity<DebugSession>> {
         let debug_session = register_session_inner(&this, session, cx).await?;
@@ -358,9 +359,11 @@ impl DebugPanel {
 
             this.workspace.clone()
         })?;
-        workspace.update_in(cx, |workspace, window, cx| {
-            workspace.focus_panel::<Self>(window, cx);
-        })?;
+        if focus_panel {
+            workspace.update_in(cx, |workspace, window, cx| {
+                workspace.focus_panel::<Self>(window, cx);
+            })?;
+        }
         Ok(debug_session)
     }
 
@@ -392,6 +395,7 @@ impl DebugPanel {
         let task = dap_store_handle.update(cx, |dap_store, cx| {
             dap_store.shutdown_session(curr_session_id, cx)
         });
+        let focus_panel = DebuggerSettings::get_global(cx).focus_on_restart;
 
         cx.spawn_in(window, async move |this, cx| {
             task.await.log_err();
@@ -404,7 +408,7 @@ impl DebugPanel {
                 });
                 (session, task)
             });
-            Self::register_session(this.clone(), session.clone(), true, cx).await?;
+            Self::register_session(this.clone(), session.clone(), true, focus_panel, cx).await?;
 
             if let Err(error) = task.await {
                 session
@@ -469,7 +473,7 @@ impl DebugPanel {
             // Focus child sessions if the parent has never emitted a stopped event;
             // this improves our JavaScript experience, as it always spawns a "main" session that then spawns subsessions.
             let parent_ever_stopped = parent_session.update(cx, |this, _| this.has_ever_stopped());
-            Self::register_session(this, session, !parent_ever_stopped, cx).await?;
+            Self::register_session(this, session, !parent_ever_stopped, true, cx).await?;
             task.await
         })
         .detach_and_log_err(cx);

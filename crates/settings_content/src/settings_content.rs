@@ -569,6 +569,10 @@ pub struct DebuggerSettingsContent {
     ///
     /// Default: Bottom
     pub dock: Option<DockPosition>,
+    /// Whether to focus the debug panel when a debug session restarts.
+    ///
+    /// Default: true
+    pub focus_on_restart: Option<bool>,
 }
 
 /// The granularity of one 'step' in the stepping requests `next`, `stepIn`, `stepOut`, and `stepBack`.

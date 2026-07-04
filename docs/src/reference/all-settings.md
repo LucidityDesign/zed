@@ -5378,7 +5378,8 @@ Visit [AI Quick Start](../ai/quick-start.md) under the AI section to learn more 
     "stepping_granularity": "line",
     "save_breakpoints": true,
     "dock": "bottom",
-    "button": true
+    "button": true,
+    "focus_on_restart": true
   }
 }
 ```

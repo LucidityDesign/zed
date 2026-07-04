@@ -182,6 +182,7 @@ The settings for the debugger are grouped under the `debugger` key in `settings.
 - `timeout`: Time in milliseconds until timeout error when connecting to a TCP debug adapter.
 - `log_dap_communications`: Whether to log messages between active debug adapters and Zed.
 - `format_dap_log_messages`: Whether to format DAP messages when adding them to the debug adapter logger.
+- `focus_on_restart`: Whether to focus the debug panel when a debug session restarts.
 
 ### Dock
 
